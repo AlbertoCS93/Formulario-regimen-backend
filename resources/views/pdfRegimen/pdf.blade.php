@@ -596,19 +596,25 @@
             <div class="signature-cell">
                 <div style="margin-bottom: 0;">{{ $data->inspector ?? 'Oscar Alejandro Padilla Michel'}}</div>
                 <div class="signature-line">
-                    {{-- <div style="margin-bottom: 5px;">{{ $usuario_nombre }}</div> --}}
                     <strong>Nombre y firma de inspector acreditado</strong>
                 </div>
             </div>
             <div class="signature-cell">
                 <div style="margin-bottom: 0;">José Esparza</div>
                 <div class="signature-line">
-                    {{-- <div style="margin-bottom: 5px;">{{ $personal_nombre }}</div> --}}
                     <strong>Nombre y firma del personal de apoyo</strong>
                 </div>
             </div>
             <div class="signature-cell">
-                <div class="signature-line" style="margin-top: 23px;">
+                <div style="margin-bottom: 0;">
+                    {{-- {{ $data->user_instrument ?? ''}} --}}
+                    @if(!empty($data->user_instrument))
+                        {{ $data->user_instrument }}
+                    @else
+                        &nbsp;
+                    @endif
+                </div>
+                <div class="signature-line">
                     {{-- <div style="margin-bottom: 5px;">{{ $personal_nombre }}</div> --}}
                     <strong>Nombre y firma de aceptación del usuario del instrumento</strong>
                 </div>

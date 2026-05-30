@@ -34,7 +34,9 @@ class Regimen extends Model
         'user_create',
         'identificacion',
         'calibracion',
-        'inspector'
+        'inspector',
+        'user_instrument',
+        'user_update',
     ];
 
     public function regimenInstruments()

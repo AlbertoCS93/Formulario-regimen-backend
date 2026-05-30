@@ -40,6 +40,7 @@ return new class extends Migration
             $table->string('identificacion')->nullable();
             $table->string('calibracion')->nullable();
             $table->string('inspector')->nullable();
+            $table->string('user_instrument')->nullable();
             $table->timestamps();
         });
     }

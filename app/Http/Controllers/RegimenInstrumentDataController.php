@@ -12,9 +12,15 @@ class RegimenInstrumentDataController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($regimen_id)
     {
-        //
+        try {
+            $regimenInstruments = RegimenInstrumentData::where('regimen_id', $regimen_id)->get();
+            return response()->json(['success' => true, 'data' => $regimenInstruments, 'message' => 'Instrumentos del régimen obtenidos exitosamente'], 200);
+        } catch (\Exception $e) {
+            Log::error('Error al obtener instrumentos del régimen: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error al obtener instrumentos del régimen'], 500);
+        }
     }
 
     /**
@@ -63,10 +69,10 @@ class RegimenInstrumentDataController extends Controller
                 'hologram' => $request->hologram,
             ]);
 
-            return response()->json(['message' => 'Instrumento de régimen creado correctamente', 'data' => $regimenInstrumentData], 201);
+            return response()->json(['success' => true, 'message' => 'Instrumento de régimen creado correctamente', 'data' => $regimenInstrumentData], 201);
         } catch (\Exception $e) {
             Log::error('Error al crear instrumento del regimen: ' . $e->getMessage());
-            return response()->json(['error' => 'Error al crear instrumento del regimen'], 500);
+            return response()->json(['success' => false, 'message' => 'Error al crear instrumento del regimen'], 500);
         }
     }
 
@@ -99,6 +105,12 @@ class RegimenInstrumentDataController extends Controller
      */
     public function destroy(RegimenInstrumentData $regimenInstrumentData)
     {
-        //
+        try {
+            $regimenInstrumentData->delete();
+            return response()->json(['success' => true, 'message' => 'Instrumento de régimen eliminado correctamente'], 200);
+        } catch (\Exception $e) {
+            Log::error('Error al eliminar instrumento del regimen: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error al eliminar instrumento del regimen'], 500);
+        }
     }
 }

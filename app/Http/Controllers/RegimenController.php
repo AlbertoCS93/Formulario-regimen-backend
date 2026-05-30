@@ -15,14 +15,30 @@ class RegimenController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        // return $request->all();
         try {
-            $query = Regimen::orderBy('folio', 'desc');
+            $query = Regimen::with('regimenInstruments', 'regimenEquipos')
+            ->orderBy('folio', 'desc');
             if (auth()->id() != 2 && auth()->id() != 3) {
                 $query->where('user_create', auth()->id());
             }
-            $regimen = $query->get();
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $query->where(function($q) use ($search) {
+                    $q->where('folio', 'like', "%{$search}%")
+                    ->orWhere('company_name', 'like', "%{$search}%")
+                    ->orWhere('date', 'like', "%{$search}%")
+                    ->orWhere('rfc', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+                    // agrega más columnas según necesites
+                });
+            }
+            $perPage = $request->get('per_page', 10);
+            $regimen = $query->paginate($perPage);
+            // $regimen = $query->get();
 
             return response()->json(["data" => $regimen, "message" => "Regimen obtenidos exitosamente"], 200);
         } catch (\Throwable $th) {
@@ -62,14 +78,11 @@ class RegimenController extends Controller
                 'time_end' => 'required|string|max:5',
                 'transport_unit' => 'required|string|max:255',
                 'placa' => 'required|string|max:20',
-                // 'identification' => 'nullable|string|max:255',
-                // 'calibration_information' => 'nullable|string|max:255',
                 'meets_standards' => 'required|boolean',
-                // 'team_number' => 'nullable|string|max:50',
-                // 'period' => 'nullable|string|max:50',
                 'identificacion' => 'nullable|string|max:255',
                 'calibracion' => 'nullable|string|max:255',
                 'inspector' => 'nullable|string|max:255',
+                'user_instrument' => 'nullable|string|max:255',
                 'instruments' => 'required|array',
                 'instruments.*.brand' => 'required|string|max:255',
                 'instruments.*.model' => 'required|string|max:255',
@@ -109,15 +122,12 @@ class RegimenController extends Controller
                 'time_end' => $request->time_end,
                 'transport_unit' => $request->transport_unit,
                 'placa' => $request->placa,
-                // 'identification' => $request->identification,
-                // 'calibration_information' => $request->calibration_information,
                 'meets_standards' => $request->meets_standards ?? true,
                 'user_create' => auth()->user()->id,
                 'identificacion' => $request->identificacion,
                 'calibracion' => $request->calibracion,
                 'inspector' => $request->inspector,
-                // 'team_number' => $request->team_number,
-                // 'period' => $request->period,
+                'user_instrument' => $request->user_instrument,
             ]);
             $instrument = new RegimenInstrumentDataController();
             foreach ($request->instruments as $key => $instrumentData) {
@@ -185,7 +195,112 @@ class RegimenController extends Controller
      */
     public function update(Request $request, Regimen $regimen)
     {
-        //
+        try {
+            $validator = Validator::make($request->all(), [
+                'folio' => 'required|string|unique:regimens,folio,' . $regimen->id,
+                'date' => 'required|date',
+                'company_name' => 'required|string|max:255',
+                'rfc' => 'required|string|max:13',
+                'business_line' => 'required|string|max:255',
+                'company_address' => 'required|string|max:255',
+                'company_zip_code' => 'required|string|max:10',
+                'company_municipality' => 'required|string|max:255',
+                'company_state' => 'required|string|max:255',
+                'phone' => 'required|string|max:15',
+                'email' => 'required|email|max:255',
+                'latitude' => 'required|string',
+                'longitude' => 'required|string',
+                'time_start' => 'required|string|max:5',
+                'time_end' => 'required|string|max:5',
+                'transport_unit' => 'required|string|max:255',
+                'placa' => 'required|string|max:20',
+                'meets_standards' => 'required|boolean',
+                'identificacion' => 'nullable|string|max:255',
+                'calibracion' => 'nullable|string|max:255',
+                'inspector' => 'nullable|string|max:255',
+                'user_instrument' => 'nullable|string|max:255',
+                // 'instruments' => 'required|array',
+                // 'instruments.*.brand' => 'required|string|max:255',
+                // 'instruments.*.model' => 'required|string|max:255',
+                // 'instruments.*.serial_number' => 'required|string|max:255',
+                
+                'equipment' => 'required|array',
+                'equipment.*.numero_equipo' => 'required|integer',
+                'equipment.*.periodo' => 'required|string|max:255',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json(['message' => 'Error en validacion de datos', 'errors' => $validator->errors()], 422);
+            }
+
+            DB::beginTransaction();
+
+            $regimen->update([
+                'application' => $request->application,
+                'application_date' => $request->application_date,
+                'folio' => $request->folio,
+                'date' => $request->date,
+                'company_name' => $request->company_name,
+                'rfc' => $request->rfc,
+                'business_line' => $request->business_line,
+                'company_address' => $request->company_address,
+                'company_zip_code' => $request->company_zip_code,
+                'company_municipality' => $request->company_municipality,
+                'company_state' => $request->company_state,
+                'phone' => $request->phone,
+                'email' => $request->email,
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'time_start' => $request->time_start,
+                'time_end' => $request->time_end,
+                'transport_unit' => $request->transport_unit,
+                'placa' => $request->placa,
+                'meets_standards' => $request->meets_standards,
+                'identificacion' => $request->identificacion,
+                'calibracion' => $request->calibracion,
+                'inspector' => $request->inspector,
+                'user_instrument' => $request->user_instrument,
+                'user_update' => auth()->user()->id,
+            ]);
+
+            // 2. ELIMINAR instrumentos y equipos actuales para regenerarlos
+            // Asumiendo que tienes las relaciones definidas en el modelo Regimen
+            // Si no tienes relaciones, usa DB::table('nombre_tabla')->where('regimen_id', $id)->delete();
+            
+            // Borrar Instrumentos
+            // $regimen->regimenInstruments()->delete(); 
+            
+            // Borrar Equipos
+            $regimen->regimenEquipos()->delete(); 
+
+            // 3. GENERAR instrumentos nuevamente
+            // $instrumentController = new RegimenInstrumentDataController();
+            // foreach ($request->instruments as $instrumentData) {
+            //     $instrumentController->store(new Request(array_merge($instrumentData, ['regimen_id' => $regimen->id])));
+            // }
+
+            // 4. GENERAR equipos nuevamente
+            foreach ($request->equipment as $equipmentData) {
+                $equipment = new RegimenEquipos();
+                $equipment->regimen_id = $regimen->id;
+                $equipment->numero_equipo = $equipmentData['numero_equipo'];
+                $equipment->periodo = $equipmentData['periodo'];
+                $equipment->save();
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true, 
+                'message' => 'Regimen actualizado exitosamente', 
+                'regimen_id' => $regimen->id
+            ], 200);
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error al actualizar regimen: ' . $th->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error al actualizar regimen'], 500);
+        }
     }
 
     /**

@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('type_inspection');
             $table->string('comments')->nullable();
+            $table->string('user_instrument')->nullable();
             $table->timestamps();
         });
     }

@@ -205,7 +205,7 @@
         
         .signature-line {
             border-top: 1px solid #000;
-            margin-top: 40px;
+            margin-top: 10px;
             padding-top: 5px;
             font-size: 9px;
         }
@@ -414,12 +414,19 @@
         <!-- Signatures -->
         <div class="signature-section">
             <div class="signature-cell">
+                <div style="margin-bottom: 0;">
+                    @if(!empty($data->user_instrument))
+                        {{ $data->user_instrument }}
+                    @else
+                        &nbsp;
+                    @endif
+                </div>
                 <div class="signature-line">
-                    {{-- <div style="margin-bottom: 5px;">{{ $usuario_nombre }}</div> --}}
                     <strong>Nombre y firma del usuario del instrumento</strong>
                 </div>
             </div>
             <div class="signature-cell">
+                <div style="margin-bottom: 0;">&nbsp;</div>
                 <div class="signature-line">
                     {{-- <div style="margin-bottom: 5px;">{{ $personal_nombre }}</div> --}}
                     <strong>Nombre y firma del personal de la UVA</strong>

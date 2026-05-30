@@ -20,7 +20,9 @@ class Application extends Model
         'email',
         'type_inspection',
         'comments',
-        'user_create'
+        'user_instrument',
+        'user_create',
+        'user_update',
     ];
 
     public function applicationInstruments()

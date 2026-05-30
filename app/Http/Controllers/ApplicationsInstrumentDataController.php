@@ -11,9 +11,14 @@ class ApplicationsInstrumentDataController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($application_id)
     {
-        //
+        try {
+            $instruments = ApplicationsInstrumentData::where('application_id', $application_id)->get();
+            return response()->json(['success' => true, 'data' => $instruments, 'message' => 'Instrumentos de solicitud obtenidos exitosamente'], 200);
+        } catch (\Throwable $th) {
+            return response()->json(['success' => false, 'message' => 'Error al obtener los instrumentos de solicitud', 'error' => $th->getMessage()], 500);
+        }
     }
 
     /**
@@ -53,9 +58,9 @@ class ApplicationsInstrumentDataController extends Controller
                 'minimum_division' => $request->minimum_division,
                 'accuracy_class' => $request->accuracy_class,
             ]);
-            return response()->json(['message' => 'Instrumento de solicitud creada correctamente'], 201);
+            return response()->json(['success' => true, 'message' => 'Instrumento de solicitud creada correctamente'], 201);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Error al crear el instrumento de solicitud', 'message' => $e->getMessage()], 500);
+            return response()->json(['success' => false, 'message' => 'Error al crear el instrumento de solicitud', 'error' => $e->getMessage()], 500);
         } 
     }
 
@@ -88,6 +93,11 @@ class ApplicationsInstrumentDataController extends Controller
      */
     public function destroy(ApplicationsInstrumentData $applicationsInstrumentData)
     {
-        //
+        try {
+            $applicationsInstrumentData->delete();
+            return response()->json(['success' => true, 'message' => 'Instrumento de solicitud eliminada correctamente'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error al eliminar el instrumento de solicitud', 'error' => $e->getMessage()], 500);
+        }
     }
 }
